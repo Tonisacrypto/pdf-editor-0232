@@ -1,0 +1,40 @@
+name: Deploy PdfCraft Web 0.23.2 to GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and extract PdfCraft Web 0.23.2
+        run: |
+          mkdir -p dist
+          curl -L -o pdfcraft-web.zip "https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-web-0.23.2.zip"
+          unzip -q pdfcraft-web.zip -d tmp_extract
+          cp -a tmp_extract/pdfcraft-web-0.23.2/. dist/
+          touch dist/.nojekyll
+          rm -rf pdfcraft-web.zip tmp_extract
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
